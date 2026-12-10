@@ -1,0 +1,703 @@
+---
+title: "R Crash Course for Molecular Medicine"
+subtitle: "Lecture 5: Rmarkdown, Visualizations, Statistics"
+author: 
+  - name: "January Weiner"
+    orcid: 0000-0003-1438-7819
+    affiliations:
+     - ref: cubi
+  - name: "Andranik Ivanov"
+    orcid: 0000-0002-4824-1925
+    affiliations:
+     - ref: cubi
+affiliations:
+  - id: cubi
+    name: Core Unit for Bioinformatics, BIH@Charité
+    address: Charitéplatz 1, 
+    postal-code: 10117 
+    city: Berlin 
+    country: Germany
+title-slide-attributes:
+  data-background-image: files/title_background.svg
+format:
+  revealjs:
+    footer: "Core Unit for Bioinformatics, BIH@Charite"
+    theme: cubi.scss
+    logo: files/BIH_logo_whiteBG.svg
+    transition: fade
+    slide-number: true
+    smaller: true
+    navigation-mode: linear
+    self-contained: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+
+
+
+
+
+```{r,echo=FALSE}
+## Set default options for the knitr RMD processing
+knitr::opts_chunk$set(echo=TRUE,eval=FALSE,warning=FALSE,message=FALSE,fig.width=5,fig.height=5,cache=FALSE,autodep=TRUE, results="hide")
+knitr::opts_knit$set(root.dir = "../")
+```
+
+```{r, eval=TRUE, echo=FALSE, message=FALSE}
+library(readxl)
+library(beeswarm)
+library(tidyverse)
+#library(sm)
+library(zoo)
+library(RColorBrewer)
+```
+
+## Recap for previous lesson
+
+## Aims for today
+
+* Creating your first report -> bringing together everything you learned
+* Introduction into statistics with R
+* Visualizing data
+* Your topics!
+
+# Rmarkdown / Quarto
+
+## Literate programming
+
+:::: {.columns}
+
+::: {.column width="70%"}
+
+> Let us change our traditional attitude to the construction of programs:
+> Instead of imagining that our main task is to instruct a computer what to
+> do, let us concentrate rather on explaining to human beings what we want
+> a computer to do.
+>
+> -- Donald Knuth, Literate Programming, 1984
+
+:::
+
+::: {.column width="30%"}
+
+![](images/knuth.jpg){ width=200px }
+
+:::
+::::
+
+## Rmarkdown / Quarto
+
+```{mermaid}
+%%| echo: false 
+flowchart LR
+    A("`R markdown / Quarto
+    document with R code`") -->|knitr| B("`Markdown with
+    R code output`")
+    B --> C[LaTeX]
+    C --> CC[PDF]
+    B --> D[Word]
+    B --> E[HTML]
+    B --> F[Presentation]
+    B --> G[Book]
+```
+
+
+## Creating your first report - using Rmarkdown
+
+ * Creating pretty tables -> Rmarkdown
+    * [Video: introduction R markdown](https://youtu.be/vBeGakSENi8) (15 min)
+    * [Video: basic document formatting in Rmarkdown documents](https://youtu.be/rfMTn4NBDkQ) (9 min)
+    * [optional: [Video: including references in Rmarkdown documents](https://youtu.be/DUG1tEL5kXI) (7 min) ]
+    * Nice tables with [kableExtra](https://cran.r-project.org/web/packages/kableExtra/vignettes/awesome_table_in_html.html)
+
+## Quarto vs Rmarkdown vs Markdown vs Scripts
+
+ * Markdown is a lightweight markup language with plain text formatting
+   syntax. This has nothing to do with R, it is about formatting only.
+ * Rmarkdown is a variant of Markdown that allows to include R code
+   that is executed and the results are included in the document.
+ * Quarto is a new document format that is based on Rmarkdown (and
+   backwards compatible) but has more features, looks nicer and is more
+   flexible. Quarto works with other languages as well, not only R.
+ * Quarto / Rmarkdown does not replace your scripts, but it can replace
+   your Word and Powerpoint
+
+## Exercise 5.1
+
+ * Go to the “File” menu in Rstudio and choose “New File” -> “Quarto document”. Enter a title and click on “OK”.
+ * Save the file in your project directory and take a look at it. Rstudio has created a simple R markdown file for you so that you might get an idea of how it works.
+ * Click on the “Render” icon in the toolbar to render the document. What do you see? How does it relate to the content of the document? Try changing a few words in the document and click on “Render” again. What happens?
+ * Knit the document to HTML, PDF and Word. What do you notice? What is the difference between the three formats?
+
+## The iris data set  {.columns-2 .smaller}
+
+  * Measurements of flowers of three species of iris
+  * 150 observations, 4 measurements each (sepal and petal width and length)
+  * Early machine learning (linear discriminant analysis)
+
+*Fisher RA. The use of multiple measurements in taxonomic problems. Annals
+of Eugenics. 1936 Sep;7(2):179-88.*
+
+<p class="forceBreak"></p>
+
+![Iris versicolor](images/1280px-Iris_versicolor_3.jpg){ width=300px }
+
+## Generating tables from data frames
+
+Simple tables:
+
+```{r eval=TRUE,results="markdown"}
+data(iris) # not necessary
+
+# generate table (idiom):
+knitr::kable(iris[ 1:10, ])
+```
+
+## Generating tables from data frames
+
+Nicely formatted tables:
+
+
+```{r eval=TRUE,results="markdown"}
+
+# generate table (idiom):
+pander::pander(iris[ 1:5, ])
+```
+
+(this looks much better in a Word document!)
+
+## Generating tables from data frames
+
+Interactive tables:
+
+```{r eval=TRUE,results="markdown"}
+library(DT)
+
+# generate table (idiom):
+datatable(iris, options = list(pageLength = 5))
+```
+
+## Exercise 5.2
+
+ * In your Quarto document, add a new section called “The iris data set”.
+ * Add a table with the iris dataset (click on the "+C" icon to add new
+   code chunk)
+ * [hard! requires googling] Add a reference to the ggplot2 package
+
+# Visualizations with R
+
+## Basic principles of visualization
+
+ * Plots are communication: a plot is a way of telling someone about your
+   data or your findings.
+
+::: {.callout-tip}
+# Before you start coding:
+
+ * think what you want to tell your audience
+ * make a sketch of your plot on actual paper
+:::
+
+## Six principles
+
+ * **Message**: think what the message of your plot is
+ * **Data**: above all, show the data
+ * **Design**: make a sketch on how to best communicate the message
+ * **Inspiration**: look at other people’s plots for inspiration
+ * **Simplicity**: less is more ("ink to data ratio")
+ * **Accessibility**: make your fonts large and colors color-blind friendly
+
+## Base R vs ggplot2
+
+------------------------------------------- -------------------------------------------
+Base R                                      ggplot2 
+------------------------------------------- -------------------------------------------
+Simple to use for simple task, gets         More complex, but more powerful and
+very complex for complex tasks              makes complex tasks easier
+
+Many packages                               Many packages
+
+Plots need many lines to be customized      Plots are customized in one line
+
+Low-level, with absolute feature control    High-level, with automatic feature control
+
+Use case: quick and dirty visualization     Publication-ready plots
+
+Creating new plot types / features easy     A trip to hell
+------------------------------------------- -------------------------------------------
+
+## Plotting example with ggplot2
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r eval=FALSE}
+# define colors map
+colors_map <- c(setosa="red",
+                versicolor="green",
+                virginica="blue")
+
+# assign colors to each sample
+colors <- colors_map[iris$Species]
+
+# basic plot
+plot(iris$Sepal.Length, iris$Sepal.Width, 
+     col=colors, pch=19, xlab="Sepal length", 
+     cex=1.5,
+     ylab="Sepal width", main="The iris data set")
+
+# show the regression line
+abline(-2.8, 1.1, col="red")
+
+# add a legend
+legend("topright", legend=unique(iris$Species), 
+       col=colors_map[unique(iris$Species)], pch=19)
+```
+
+:::
+
+::: {.column width="50%"}
+```{r eval=TRUE,echo=FALSE}
+# define colors map
+colors_map <- c(setosa="red",
+                versicolor="green",
+                virginica="blue")
+
+# assign colors to each sample
+colors <- colors_map[iris$Species]
+
+# basic plot
+plot(iris$Sepal.Length, iris$Sepal.Width, 
+     col=colors, pch=19, xlab="Sepal length", 
+     cex=1.5,
+     ylab="Sepal width", main="The iris data set")
+
+# show the regression line
+abline(-2.8, 1.1, col="red")
+
+# add a legend
+legend("topright", legend=unique(iris$Species), 
+       col=colors_map[unique(iris$Species)], pch=19)
+```
+:::
+::::
+
+
+## Same with ggplot2
+
+:::: {.columns}
+::: {.column width="50%"}
+
+```{r eval=FALSE}
+
+library(ggplot2)
+
+ggplot(iris,
+       aes(x = Sepal.Length,
+           y = Sepal.Width,
+           color = Species)) +
+  geom_point(size=3) +
+  geom_abline(intercept = -2.8,
+              slope = 1.1,
+              color = "red") +
+  scale_color_viridis_d() +
+  labs(x = "Sepal length", y = "Sepal width", 
+       title = "The iris data set") +
+  theme_minimal()
+```
+
+:::
+::: {.column width="50%"}
+
+```{r eval=TRUE,echo=FALSE}
+
+library(ggplot2)
+
+ggplot(iris,
+       aes(x = Sepal.Length,
+           y = Sepal.Width,
+           color = Species)) +
+  geom_point(size=3) +
+  geom_abline(intercept = -2.8,slope = 1.1, color = "red") +
+  scale_color_viridis_d() +
+  labs(x = "Sepal length", y = "Sepal width", 
+       title = "The iris data set") +
+  theme_minimal()
+```
+
+
+:::
+::::
+
+## Exercise 5.3
+
+ * Add a ggplot2 plot of the iris data set to your Quarto document
+ * Try adding a `geom_smooth` layer to the plot - what does it do?
+ * Change the color of all points to red (use the color parameter in `geom_point()`)
+ * [hard] If you wanted to show different shapes for different species
+   rather than different colors, where would you change the plot? *Hint:
+   where is the species mentioned in the code?*
+
+## Aesthetics and mapping: the grammar of graphics
+
+ * The `aes()` function defines mapping between the various data variables and
+the various information channels of the plot (position, color, shape, size, ...).
+ * The `geom_*()` functions are then used to visualize the data using the information
+   channels.
+
+
+```
+                    +------------+
+Petal Width ------> |            | -------> x position
+Petal Length -----> |  aes()     | -------> y position
+Species ----------> |            | -------> color
+                    +------------+
+```
+
+
+## Boxplots and violin plots
+
+:::: {.columns}
+::: {.column width="50%"}
+
+
+```{r eval=TRUE}
+library(ggplot2)
+ggplot(iris, aes(x=Species, y=Sepal.Length)) +
+  geom_boxplot()
+```
+
+:::
+::: {.column width="50%"}
+```{r eval=TRUE}
+library(ggplot2)
+ggplot(iris, aes(x=Species, y=Sepal.Length)) +
+  geom_violin() + 
+  geom_boxplot(width=0.1) +
+  geom_jitter(width=0.1, alpha=0.5)
+```
+:::
+::::
+
+## How to show all four values?
+
+First, we need a data frame with a *single* column for the values - i.e.,
+"long format".
+
+
+```{r eval=TRUE,results="hide"}
+df <- iris |>
+  # add a row identifier column
+  mutate(ID = paste0("ID", 1:n())) |>
+  # reshape to long format
+  pivot_longer(cols = 1:4,
+                           names_to = "measurement",
+                           values_to = "value")
+```
+
+
+## How to show all four values?
+
+ * First solution: encode the species as color, measurement as x-axis
+
+
+```{r eval=TRUE}
+library(ggplot2)
+ggplot(df, aes(x=measurement, y=value, color=Species)) +
+  geom_boxplot()
+```
+
+## How to show all four values?
+
+ * Second solution: use `facet_wrap` to create a separate plot for each value
+
+
+```{r eval=TRUE}
+library(ggplot2)
+ggplot(df, aes(x=Species, y=value)) +
+  geom_boxplot() +
+  facet_wrap(~measurement, scales="free_y", ncol=4)
+```
+
+
+# Bad plot gallery
+
+## Dynamite plots
+
+:::: {.columns}
+::: {.column width="50%"}
+
+```{r warning=FALSE,message=FALSE,echo=FALSE,eval=TRUE}
+d_f <- iris |> 
+  pivot_longer(cols=1:4, names_to="variable", values_to="value") |>
+  group_by(Species, variable) |>
+  summarize(mean=mean(value), sd=sd(value), n=n(), sem=sd(value)/sqrt(n())) |>
+  ungroup()
+
+ggplot(d_f, aes(x=variable, y=mean, fill=Species)) +
+  geom_errorbar(aes(ymin=mean-sem, ymax=mean+sd), 
+    position=position_dodge(width=0.9), width=0.5) +
+  scale_fill_manual(values=c(versicolor="white", virginica="grey", setosa="black")) +
+  geom_bar(stat="identity", position=position_dodge(width=0.9), color="black") +
+  ylab("Mean size (mm) (+SEM)") +
+  xlab("Variable")
+```
+
+:::
+::: {.column width="50%"}
+
+![](images/dynamite_coyote.webp)
+
+:::
+::::
+
+## Why are dynamite plots bad?
+
+
+```{r echo=FALSE,eval=TRUE}
+n <- 250
+x <- rnorm(n, mean=20, sd=1)
+y <- rbeta(n, 2, 22) * 20  + 18.65
+df <- data.frame(value=c(mean(x), mean(y)), 
+                 group=c("x", "y"),
+                 sd=c(sd(x)/sqrt(n), sd(y)/sqrt(n)))
+ggplot(df, aes(x=group, y=value)) + 
+  geom_errorbar(aes(ymin = value - sd, ymax = value + sd), width = 0.2) +
+  geom_bar(stat="identity", width=0.5, fill = "skyblue") +
+  labs(x="Group", y="Value") +
+  coord_cartesian(ylim = c(19.5, 20.5))
+```
+
+## Why are dynamite plots bad?
+
+:::: {.columns}
+::: {.column width="50%"}
+
+
+```{r echo=FALSE,eval=TRUE}
+n <- 250
+x <- rnorm(n, mean=20, sd=1)
+y <- rbeta(n, 2, 22) * 20  + 18.65
+df <- data.frame(value=c(mean(x), mean(y)), 
+                 group=c("x", "y"),
+                 sd=c(sd(x)/sqrt(n), sd(y)/sqrt(n)))
+ggplot(df, aes(x=group, y=value)) + 
+  geom_errorbar(aes(ymin = value - sd, ymax = value + sd), width = 0.2) +
+  geom_bar(stat="identity", width=0.5, fill = "skyblue") +
+  labs(x="Group", y="Value") +
+  coord_cartesian(ylim = c(19.5, 20.5))
+```
+
+:::
+::: {.column width="50%"}
+
+```{r echo=FALSE,eval=TRUE}
+library(ggbeeswarm)
+df <- data.frame(values = c(x, y), 
+                 group = c(rep("x", n), rep("y", n)))
+ggplot(df, aes(x=group, y=values)) +
+  geom_violin() +
+  geom_boxplot(width=0.1) +
+  geom_beeswarm(cex=0.5, alpha=0.5) +
+  labs(x="Group", y="Value")
+
+```
+:::
+::::
+
+
+
+## Dynamite plots now even worse
+
+![](images/crimes_against_dataviz_barplots.webp)
+
+## Barplots should start at 0
+
+![](images/averagefemaleheight.webp)
+
+## Pie charts are bad
+
+![](images/piechartsarebad1.png)
+
+## Pie charts are bad
+
+![](images/piechartsarebad2.png)
+
+
+# Simple statistics with R
+
+## Simple statistics (demo)
+
+ * descriptive statistics
+ * t.test
+ * PCA
+
+## Descriptive statistics
+
+ * `summary` function(s)
+ * `summary_colorDF` function
+ * `mean`, `sd`, `var`, `median`, `quantile`, `range`, `min`, `max`
+
+## Descriptive statistics
+
+`tapply(x, groups, func)` applies a function `func` to some data `x`
+grouped by `groups`.
+
+```{r, eval=TRUE,results="markdown"}
+library(tidyverse)
+labwide <- read_csv("Datasets/labresults_wide_full.csv")[, -1 ]
+mean(labwide$NEUT)
+sd(labwide$NEUT)
+```
+
+## Descriptive statistics
+
+`tapply(x, groups, func)` applies a function `func` to some data `x`
+grouped by `groups`.
+
+
+```{r, eval=TRUE,results="markdown"}
+tapply(labwide$NEUT, labwide$ARM, mean)
+tapply(labwide$NEUT, labwide$Timepoint, mean)
+tapply(labwide$NEUT,
+  paste(labwide$ARM, labwide$Timepoint, sep="."), mean)
+```
+
+## Simple t.test
+
+We define logical vectors to help us select the desired data.
+
+```{r,eval=TRUE}
+fluad    <- labwide$ARM == "FLUAD"
+agrippal <- labwide$ARM == "AGRIPPAL"
+
+d0 <- labwide$Timepoint == "D0"
+d1 <- labwide$Timepoint == "D1"
+```
+
+## Simple t.test
+
+Paired or not paired?
+
+```{r,eval=TRUE,results="markdown"}
+x <- labwide$NEUT
+t.test(x[d0 & fluad], x[d1 & fluad])
+``` 
+
+## Simple t.test
+
+Paired or not paired?
+
+```{r,eval=TRUE,results="markdown"}
+t.test(x[d0 & fluad], x[d1 & fluad], paired=TRUE)
+``` 
+
+## Simple t.test
+
+The object returned by `t.test` is a list with the results of the test.
+
+```{r,eval=TRUE,results="markdown"}
+res <- t.test(x[d0 & fluad], x[d1 & fluad], paired=TRUE)
+res$p.value
+```
+
+We can directly insert the p-value into a text using backticks: `` `r
+format.pval(res$p.value)` ``.
+
+Result:
+
+We can directly insert the p-value into a text using backticks: `r format.pval(res$p.value)`.
+
+
+## Broom: cleaning up data
+
+`tidy()` cleans up messy results of various standard statistical tests and
+formats them into a nice, clean, TIDY data frame (or, rather, a tibble).
+
+```{r,eval=FALSE,results="markdown"}
+library(broom)
+tidy(t.test(x[d0 & fluad], x[d1 & fluad], paired=TRUE))
+```
+
+## Caveat: paired data
+
+We must make sure that all the data points are paired!
+
+## Exercise 5.2
+
+ * Use the iris dataset
+ * Using t-test, check whether the sepal length is different between the species
+
+## PCA
+
+```{r eval=TRUE}
+library(tidyverse)
+data(iris)
+theme_set(theme_bw())
+pca <- prcomp(iris[,1:4], scale.=TRUE)
+df <- data.frame(pca$x, species=iris$Species)
+ggplot(df, aes(x=PC1, y=PC2, color=species)) + geom_point()
+```
+
+## PCA (cont.)
+
+```{r,eval=TRUE,echo=FALSE}
+data(iris)
+theme_set(theme_bw())
+pca <- prcomp(iris[,1:4], scale.=TRUE)
+df <- data.frame(pca$x, species=iris$Species)
+ggplot(df, aes(x=PC1, y=PC2, color=species)) + geom_point()
+```
+
+
+## lm - your workhorse for everything
+
+(demo)
+
+# Summary - Let's bring all concepts together
+
+## General advice
+
+ * Force yourself to use R/Rmarkdown for everything. It will pay off.
+ * If it is stupid but it works, it is not stupid.
+ * Work with real data rather than examples. If you know what you want to
+   do, the learning will be more effective.
+ * However, when trying a new package or function, first try it on the
+   examples included, then try to use it on your data.
+ * Always create a project directory
+ * use sessionInfo() to document the environment
+
+## Summary - Let's bring all concepts together
+
+![](images/summaryCourse.png){ width=900px }
+
+## Where to find R packages
+
+* [CRAN repository](https://cran.r-project.org/)
+  * packages for statistics, visualization, machine learning, ...
+  * see Task Views for a collection of topics 
+  * includes also *tidyverse* universe
+* [Bioconductor](http://bioconductor.org/)
+  * Tools / Packages for different types of bioinformatic analysis, eg
+  * *flowStats*, *flowViz*, ...
+  * Guides / Books for workflows, eg
+  * [Cytof data](http://bioconductor.org/packages/release/workflows/html/cytofWorkflow.html)
+* GitHub: many packages are hosted on GitHub
+
+## Where to go from here and where to find help
+
+ * [5 days of R - the book](https://bihealth.github.io/RCrashcourse-book/index.html)
+ * [StackOverflow](https://stackoverflow.com)
+ * Walk-in clinic
+ * Online R books
+   * [Hands-On programming with R](https://rstudio-education.github.io/hopr/)
+   * [R for data science (tidyverse)](https://r4ds.had.co.nz/)
+   * [R graphics cookbook](https://r-graphics.org/)
+   * [R markdown: the definitive guide](https://bookdown.org/yihui/rmarkdown/)
+ * Other books:
+   * [The R Book](https://www.wiley.com/en-us/The+R+Book%2C+2nd+Edition-p-9780470973929)
+
+
+

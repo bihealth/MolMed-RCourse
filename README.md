@@ -57,7 +57,7 @@ To view HTML files, use the links below.
 # Day5: Visualisations, rmarkdown, Freestyle
 
  * Course materials - "5 days of R", [day 5](https://bihealth.github.io/RCrashcourse-book/day5-visualization-and-statistics.html)
- * [Lecture 5](https://bihealth.github.io/Rcrashcourse/Lectures/lecture_05.html)
+ * [Lecture 5](https://bihealth.github.io/MolMed-RCourse/Lectures/lecture_05.html): Visualisation, Quarto, Statistics
  * [Video: introduction R markdown, 15 min](https://youtu.be/vBeGakSENi8)
  * [Video: basic document formatting in Rmarkdown documents, 9 minutes](https://youtu.be/rfMTn4NBDkQ)
  * [Video: including references in Rmarkdown documents, 7 min](https://youtu.be/DUG1tEL5kXI)
