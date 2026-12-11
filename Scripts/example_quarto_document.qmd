@@ -1,0 +1,171 @@
+---
+title: "Example Quarto Document for MolMed"
+author: "January Weiner"
+format:
+  html:
+    echo: true
+    code-fold: true
+  docx:
+    echo: false
+bibliography: bibliography.bib
+---
+
+# Big header
+
+## Smaller header
+
+### Even smaller header
+
+#### etc. etc. etc.
+
+## Quarto
+
+Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see <https://quarto.org>.
+
+Or another way of linking [to google, for example](https://google.com).
+
+## Formulas
+
+$$\sum_{k = 1}^{n} \frac{(\bar{x} - x)^2}{n - 1}$$
+$$\sum_{k = 1}^{n} \frac{(\bar{y} - y)^2}{n - 1}$$
+
+
+## Running Code
+
+Use *italics* and **bold**.
+
+> We can quote some text.
+
+```         
+some code for example
+```
+
+When you click the **Render** button a document will be generated that includes both content and the output of embedded code. You can embed code like this:
+
+```{r}
+#| echo: true
+#| results: hide
+1 + 1
+```
+
+You can add options to executable code like this
+
+```{r}
+#| label: t-test-for-virginica-vs-setosa
+#| include: false
+library(tidyverse)
+sepal_width_setosa <- iris |>
+  filter(Species == "setosa") |>
+  pull("Sepal.Length")
+sepal_width_virginica <- iris |>
+  filter(Species == "virginica") |>
+  pull("Sepal.Length")
+test_result <- t.test(sepal_width_setosa, sepal_width_virginica)
+formatted_pval <- format.pval(test_result$p.value, digits=2)
+```
+
+The p-value from the t-test comparing the sepal lengths of *I. setosa* and *I. virginica* was $`r test_result$p.value`$. (or we can write: `r formatted_pval`)
+
+The `echo: false` option disables the printing of code (only output is displayed).
+
+```{r}
+iris |>
+  head(n = 5) |>
+  knitr::kable()
+
+# we use :: to show that kable() function
+# is defined in the knitr package
+# so we can use it without calling
+# library(knitr)
+```
+
+```{r}
+# interactive tables
+library(DT)
+datatable(iris)
+```
+
+
+We used the package ggplot2 [@ggplot2] for producing figures. We used the metabolite paper for quarto / rmarkdown demo [@weiner2018metabolite].
+
+@fig-iris-base-r shows the base-R version of the iris scatter plot.
+
+
+```{r}
+#| label: fig-iris-base-r
+#| fig-width: 6
+#| fig-height: 4
+#| fig-cap: "This is the figure caption. The figure shows base R iris graphics"
+# define colors map
+colors_map <- c(setosa="#456800",
+                versicolor="#d9f23f",
+                virginica="#c9aa74")
+
+# assign colors to each sample
+colors <- colors_map[iris$Species]
+
+# basic plot
+plot(iris$Sepal.Length, iris$Sepal.Width, 
+     col=colors, pch=19, xlab="Sepal length", 
+     cex=1.5,
+     ylab="Sepal width", main="The iris data set")
+
+# show the regression line
+abline(-2.8, 1.1, col="red")
+
+# add a legend
+legend("topright", legend=unique(iris$Species), 
+       col=colors_map[unique(iris$Species)], pch=19)
+```
+
+```{r}
+library(ggplot2)
+
+ggplot(iris,
+       aes(x = Sepal.Length,
+           y = Sepal.Width,
+           color = Species)) +
+  geom_point(size=3) +
+  geom_abline(intercept = -2.8,
+              slope = 1.1,
+              color = "red") +
+  scale_color_manual(values = colors_map) +
+  labs(x = "Sepal length", y = "Sepal width", 
+       title = "The iris data set") +
+  theme_minimal()
+```
+
+
+And now with an actual tree frog
+
+
+```{r}
+library(ggplot2)
+file <- "green_tree_frog.jpg"
+p <- ggplot(iris,
+       aes(x = Sepal.Length,
+           y = Sepal.Width,
+           color = Species)) +
+  geom_point(size=3) +
+  geom_abline(intercept = -2.8,
+              slope = 1.1,
+              color = "red") +
+  scale_color_manual(values = colors_map) +
+  labs(x = "Sepal length", y = "Sepal width", 
+       title = "The iris data set") +
+  theme_minimal()
+library(cowplot)
+# library(patchwork)  
+ggdraw(p) + draw_image(file, width=.33, height=.20)
+
+```
+
+
+
+
+
+
+```{r}
+sessionInfo()
+```
+
